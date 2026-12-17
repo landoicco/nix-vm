@@ -1,5 +1,5 @@
 # i3 with home-manager's default keys on Win, dmenu (Mod+d), Alacritty (Mod+Enter)
-# and polybar instead of i3bar. nitrogen sets the wallpaper; PCManFM browses files.
+# and polybar instead of i3bar. feh sets the wallpaper; PCManFM browses files.
 { pkgs, ... }:
 
 {
@@ -17,7 +17,7 @@
 
   environment.systemPackages = [
     pkgs.alacritty
-    pkgs.nitrogen
+    pkgs.feh
     pkgs.pcmanfm
   ];
   # i3-sensible-terminal would pick xterm first
@@ -33,6 +33,11 @@
         bars = [ ];
         # Also after Mod+Shift+r, so the bar comes back with i3
         startup = [
+          # The root window keeps X's default cursor otherwise
+          {
+            command = "${pkgs.xsetroot}/bin/xsetroot -cursor_name left_ptr";
+            notification = false;
+          }
           {
             command = "systemctl --user restart polybar";
             always = true;
@@ -41,12 +46,21 @@
         ];
       };
     };
+    # i3 has no cursor theme of its own; the other desktops keep theirs
+    home.pointerCursor = {
+      enable = true;
+      package = pkgs.adwaita-icon-theme;
+      name = "Adwaita";
+      size = 24;
+      x11.enable = true;
+    };
     # Replaces the config from i3's first-login wizard on existing VMs
     xdg.configFile."i3/config".force = true;
   };
 
-  # i3 has no wallpaper of its own; pick one with nitrogen, redrawn to fit
-  nix-vm.vboxResize.afterResize = "${pkgs.nitrogen}/bin/nitrogen --restore || true";
+  # i3 has no wallpaper of its own; pick one with feh, redrawn to fit.
+  # ~/.fehbg calls feh by name, which isn't on the service's PATH.
+  nix-vm.vboxResize.afterResize = ''[ -f "$HOME/.fehbg" ] && PATH=${pkgs.feh}/bin:$PATH sh "$HOME/.fehbg" || true'';
 
   # Keeps VS Code and Brave logins
   services.gnome.gnome-keyring.enable = true;

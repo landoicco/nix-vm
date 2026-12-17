@@ -12,6 +12,6 @@
   # nix-vm.cursor.enable = true;
 
   # The release this VM was installed with; never change it
-  system.stateVersion = "26.05";
-  home-manager.users.licaza.home.stateVersion = "26.05";
+  system.stateVersion = "26.11";
+  home-manager.users.licaza.home.stateVersion = "26.11";
 }

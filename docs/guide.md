@@ -62,8 +62,8 @@ The i3 config comes from home-manager, with **Win** as the modifier
 | `Mod+f`           | Fullscreen on and off                     |
 | `Mod+Shift+e`     | Log out                                   |
 
-- 🖼️ Wallpaper: run `nitrogen` (`Mod+d`), add a folder and pick an image with
-  **Zoomed Fill**; it stays across logins.
+- 🖼️ Wallpaper: run `feh --bg-fill <image>` in a terminal; it stays across
+  logins.
 - 📁 Files: `pcmanfm`. There is no trash: deleting is for good.
 - 🎨 polybar colors are Gruvbox; change any of `bg`, `surface`, `fg`,
   `muted`, `dim` or `accent` in `configuration.nix`, e.g.
@@ -135,7 +135,8 @@ Work in your own clone, never from a VM:
 - 🧩 New tool for every VM: a module in `modules/features` with its
   `nix-vm.<name>.enable` option, turned on in `profiles/development.nix`.
 - 📝 Doom, p10k or Claude Code changes worth keeping: copy them from a VM to
-  `config/` by hand.
+  `config/` by hand. A new file under `config/claude` also needs its path in
+  the list in `modules/features/claude-code.nix`.
 - 🔄 Update pinned packages: `nix flake update`; only Claude Code and Cursor:
   `nix flake update nixpkgs-unstable`.
 - ✅ Before committing: `nix flake check --no-build "path:$PWD"`. CI runs

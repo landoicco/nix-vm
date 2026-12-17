@@ -9,7 +9,7 @@
 - 🧩 One file per feature in `modules/features`, holding both its NixOS and home-manager parts, toggled by `nix-vm.<feature>.enable`.
 - 🎛️ Profiles turn features on with `mkDefault`, so a VM can turn any off; for now there is one, `development`.
 - 🖥️ One module per desktop: `xfce`, `kde`, `gnome`, `i3`.
-- 🪟 i3 is the light desktop: X11 runs well in VirtualBox, while Wayland compositors like Hyprland need real 3D acceleration. home-manager writes its config (default keys on Win), with dmenu, Alacritty, nitrogen for the wallpaper and PCManFM, the lightest GTK file manager; i3 itself splits the screen, so no tmux.
+- 🪟 i3 is the light desktop: X11 runs well in VirtualBox, while Wayland compositors like Hyprland need real 3D acceleration. home-manager writes its config (default keys on Win), with dmenu, Alacritty, feh for the wallpaper and PCManFM, the lightest GTK file manager; i3 itself splits the screen, so no tmux.
 - 📊 polybar replaces i3bar: one process with built-in modules only, no scripts. Workspaces come from EWMH (`internal/xworkspaces`), so nixpkgs' cached polybar works without i3 support. No compositor, so no rounded or floating bar. One layout; colors are a `nix-vm.polybar.colors` option.
 - 🪶 No flake-parts: a plain flake is enough for one system and a few outputs.
 
@@ -22,7 +22,7 @@
 - 🔧 Hardware comes from `nixos-generate-config --no-filesystems`, kept in the VM's `/etc/nixos`; no `--impure`.
 - 💽 disko partitions the disk from `modules/disk.nix`.
 - 📅 `stateVersion` lives in each VM's `configuration.nix`: set at install, never changed.
-- 🏷️ Track stable (`nixos-26.05`, `release-26.05`); on each NixOS release, bump both and the template's `stateVersion`.
+- 🏷️ Track stable (`nixos-26.11`, `release-26.11`); on each NixOS release, bump both and the template's `stateVersion`.
 - 🤖 The one exception: Claude Code and Cursor come from a `nixpkgs-unstable` input, through an overlay, to stay close to their fast upstream releases. Still pinned in `flake.lock`; nixpkgs turns off their self-updaters. Not the official installers, which update outside the lock.
 
 ## 🖥️ VMs
@@ -35,12 +35,13 @@
 
 ## 🧰 Tools
 
-- 🏠 home-manager as a NixOS module, only for per-user settings: zsh, user folders, the cursor, and i3 and polybar.
+- 🏠 home-manager as a NixOS module, only for per-user settings: zsh, user folders, and i3 and polybar.
+- 🖱️ Each desktop keeps its own mouse cursor (Breeze on KDE, Adwaita on GNOME). Only i3, which has none, gets Adwaita, set on its root window with `xsetroot` at startup, since `none+i3` never runs `~/.xsession`.
 - 📧 The git identity is set system-wide (`/etc/gitconfig`), so `sudo git` commits in `/etc/nixos` carry it too.
 - 📁 Doom and p10k configs are plain files copied once to `~/.config/doom` and `~/.p10k.zsh`.
 - 🧠 Doom uses tree-sitter but no LSP; language tooling comes from each project's flake.
 - 🧩 VS Code is installed only; extensions and settings are unmanaged.
-- 🤖 Claude Code is opt-in (`nix-vm.claudeCode.enable`, commented out in the template), not in the profile. Its `CLAUDE.md` and `settings.json` are copied to `~/.claude` on the first rebuild that finds them missing, so Claude and the user can edit them; credentials, memory and plugins stay out of the repo, and each VM logs in once.
+- 🤖 Claude Code is opt-in (`nix-vm.claudeCode.enable`, commented out in the template), not in the profile. Its `CLAUDE.md`, `settings.json`, the `batch-limit` hook, the `docs-gardener` agent and the `handoff` skill are copied to `~/.claude` on the first rebuild that finds each file missing, so Claude and the user can edit them; credentials, memory and plugins stay out of the repo, and each VM logs in once.
 - 🖱️ Cursor is opt-in the same way (`nix-vm.cursor.enable`); like VS Code, its settings and extensions are unmanaged.
 - 🧹 Weekly Nix GC (older than 7 days), store optimisation and Docker auto-prune, unused images included (`--all`).
 
